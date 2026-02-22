@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Steak | Exquisite Dining</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+
+:root {
+    --primary: #00211c;
+    --accent: #c7a667;
+    --cream: #f1f3dc;
+    --font-serif: 'Playfair Display', serif;
+    --font-sans: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: var(--primary);
+    color: var(--cream);
+    font-family: var(--font-sans);
+    margin: 0;
+    text-align: center;
+    padding-bottom: 50px;
+}
+
+/* ستايل السكرول بار الذهبي */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--primary); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+header { padding: 60px 20px; }
+.logo { font-family: var(--font-serif); font-size: 3rem; letter-spacing: 5px; color: var(--accent); margin: 0; }
+.subtitle { font-size: 0.8rem; letter-spacing: 3px; opacity: 0.7; }
+
+/* تعديل الـ Grid عشان الـ 20 كارت */
+.grid-container {
+    display: grid;
+    /* بيخلي الكروت تترص تلقائي حسب عرض الشاشة */
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+    gap: 25px;
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.steak-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(199, 166, 103, 0.15);
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    will-change: transform;
+}
+
+.steak-card:hover {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 15px var(--accent);
+    transform: translateY(-10px);
+    border-color: var(--accent);
+}
+
+.card-image img { 
+    width: 100%; 
+    height: 200px; 
+    object-fit: cover; 
+    transition: 0.5s;
+}
+
+.steak-card:hover .card-image img {
+    transform: scale(1.1);
+}
+
+.card-content { padding: 20px; }
+.card-content h3 { font-family: var(--font-serif); margin: 0; font-size: 1.4rem; }
+.price-tag { color: var(--accent); font-weight: 600; display: block; margin-top: 10px; font-size: 1.2rem; }
+
+.fancy-text {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    margin: 5px 0;
+    opacity: 0.8;
+}
+
+/* ستايل المودال (النافذة المنبثقة) */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(10px);
+    display: none; /* بيظهر بالـ JS */
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: var(--primary);
+    padding: 50px 40px;
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    max-width: 450px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 0 50px rgba(199, 166, 103, 0.2);
+}
+
+.close-btn {
+    position: absolute;
+    top: 15px; right: 20px;
+    font-size: 2.5rem;
+    cursor: pointer;
+    color: var(--accent);
+    line-height: 1;
+}
+
+#modalBody h2 {
+    font-family: var(--font-serif);
+    margin-bottom: 15px;
+}
+
+#modalBody p {
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* ستايل زرار الحجز المطور */
+.reserve-btn {
+    display: inline-block;
+    margin-top: 20px;
+    background-color: transparent !important; /* خلفية شفافة */
+    color: var(--accent) !important; /* نص ذهبي */
+    border: 2px solid var(--accent) !important; /* إطار ذهبي */
+    padding: 12px 35px !important;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.4s ease-in-out !important;
+    border-radius: 50px;
+    outline: none;
+}
+
+/* التأثير لما تقف بالماوس على الزرار */
+.reserve-btn:hover {
+    background-color: var(--accent) !important; /* الخلفية تتحول لذهبي */
+    color: var(--primary) !important; /* النص يتحول للأخضر الغامق */
+    box-shadow: 0 0 25px rgba(199, 166, 103, 0.6);
+    transform: translateY(-3px);
+}
+
+/* التأثير لما تدوس على الزرار */
+.reserve-btn:active {
+    transform: translateY(1px);
+}
+
+/* تنسيق حقول الإدخال في نموذج الحجز */
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(199, 166, 103, 0.3);
+    border-radius: 8px;
+    color: var(--cream);
+    outline: none;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(199, 166, 103, 0.2);
+}
+
+.submit-booking-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: var(--primary);
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.submit-booking-btn:hover {
+    background: #e1bc7a;
+    transform: scale(1.02);
+}
+
+.royal-footer {
+    background: #001815;
+    padding: 60px 20px;
+    margin-top: 80px;
+    border-top: 1px solid var(--accent);
+}
+
+.social-links {
+    margin: 25px 0;
+}
+
+.social-icon {
+    color: var(--accent);
+    font-size: 1.5rem;
+    margin: 0 15px;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.social-icon:hover {
+    color: var(--cream);
+    text-shadow: 0 0 10px var(--accent);
+}
+
+.footer-info p {
+    margin: 10px 0;
+    opacity: 0.8;
+}
+
+.copyright {
+    margin-top: 40px;
+    font-size: 0.8rem;
+    opacity: 0.5;
+}
+
+
+
+</style>
+
+</head>
+<body>
+
+    <header>
+        <h1 class="logo">ROYAL STEAK</h1>
+        <p class="subtitle">PREMIUM CUTS • REGAL AMBIANCE</p>
+            
+    <button class="reserve-btn" onclick="openReservation()">Book a Table</button>
+    </header>
+
+    <main class="grid-container">
+       <div class="steak-card" onclick="openModal('s1')">
+    <div class="card-image"><img src="https://i.ibb.co/fGBQ2qtQ/image13.jpg" alt="image13"/></a></div>
+    <div class="card-content"><h3>The Royal Ribeye</h3><p class="fancy-text">Premium Cut</p><span class="price-tag">$48.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s2')">
+    <div class="card-image"><img src="https://i.ibb.co/S7MTpXJB/image1.jpg" alt="image1"/></a></div>
+    <div class="card-content"><h3>Wagyu Special</h3><p class="fancy-text">Marble Grade 9</p><span class="price-tag">$85.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s3')">
+    <div class="card-image"><img src="https://i.ibb.co/HL1x9N95/image2.jpg" alt="image2"/></a></div>
+    <div class="card-content"><h3>Classic Sirloin</h3><p class="fancy-text">Aged 21 Days</p><span class="price-tag">$42.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s4')">
+    <div class="card-image"><img src="https://i.ibb.co/Qvbt6cBh/image3.jpg" alt="image3"/></div>
+    <div class="card-content"><h3>T-Bone Master</h3><p class="fancy-text">King of Steaks</p><span class="price-tag">$55.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s5')">
+    <div class="card-image"><img src="https://i.ibb.co/VWFsPkbb/image4.jpg" alt="image4"/></a></div>
+    <div class="card-content"><h3>Filet Mignon</h3><p class="fancy-text">Tender & Lean</p><span class="price-tag">$60.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s6')">
+    <div class="card-image"><img src="https://i.ibb.co/67T0Xb7s/image5.jpg" alt="image5"/></a></div>
+    <div class="card-content"><h3>Tomahawk Gold</h3><p class="fancy-text">Bone-In Feast</p><span class="price-tag">$95.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s7')">
+    <div class="card-image"><img src="https://i.ibb.co/Xx2j6J25/image6.jpg" alt="image6"/></a></div>
+    <div class="card-content"><h3>Porterhouse</h3><p class="fancy-text">Double Cut</p><span class="price-tag">$70.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s8')">
+    <div class="card-image"><img src="https://i.ibb.co/xtVGH1WR/image7.jpg" alt="image7"/></a></div>
+    <div class="card-content"><h3>Flank Steak</h3><p class="fancy-text">Marinated Strips</p><span class="price-tag">$38.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s9')">
+    <div class="card-image"><img src="https://i.ibb.co/gbp5Fc0M/image8.jpg" alt="image8"/></a></div>
+    <div class="card-content"><h3>New York Strip</h3><p class="fancy-text">Bold Flavor</p><span class="price-tag">$50.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s10')">
+    <div class="card-image"><img src="https://i.ibb.co/rfTZF4Q5/image9.jpg" alt="image9"/></a></div>
+    <div class="card-content"><h3>Flat Iron</h3><p class="fancy-text">Butcher's Choice</p><span class="price-tag">$44.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s11')">
+    <div class="card-image"><img src="https://i.ibb.co/c5jCfk6/image10.jpg" alt="image10"/></a></div>
+    <div class="card-content"><h3>Hanger Steak</h3><p class="fancy-text">Rich & Savory</p><span class="price-tag">$46.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s12')">
+    <div class="card-image"><img src="https://i.ibb.co/hRY3Bccw/image11.jpg" alt="image11"/></a></div>
+    <div class="card-content"><h3>Prime Rump</h3><p class="fancy-text">Traditional Cut</p><span class="price-tag">$40.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s13')">
+    <div class="card-image"><img src="https://i.ibb.co/f5Rs013/image12.jpg" alt="image12"/></a></div>
+    <div class="card-content"><h3>Skirt Steak</h3><p class="fancy-text">Grilled High Heat</p><span class="price-tag">$39.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s14')">
+    <div class="card-image"><img src="https://i.ibb.co/9Hw3HHP0/image13.jpg" alt="image13"/></a></div>
+    <div class="card-content"><h3>Denver Steak</h3><p class="fancy-text">Highly Marbled</p><span class="price-tag">$52.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s15')">
+    <div class="card-image"><img src="https://i.ibb.co/hJpchd0L/image14.jpg" alt="image14"/></a></div>
+    <div class="card-content"><h3>Bavette Steak</h3><p class="fancy-text">French Classic</p><span class="price-tag">$47.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s16')">
+    <div class="card-image"><img src="https://i.ibb.co/zhr4mGqF/image15.jpg" alt="image15"/></a></div>
+    <div class="card-content"><h3>Picanha Roast</h3><p class="fancy-text">Brazilian Style</p><span class="price-tag">$58.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s17')">
+    <div class="card-image"><img src="https://i.ibb.co/N6SmWbyx/image16.jpg" alt="image16"/></a></div>
+    <div class="card-content"><h3>Tri-Tip Sirloin</h3><p class="fancy-text">California Favorite</p><span class="price-tag">$45.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s18')">
+    <div class="card-image"><img src="https://i.ibb.co/fGBQ2qtQ/image17.jpg" alt="image17"/></a></div>
+    <div class="card-content"><h3>Chuck Eye</h3><p class="fancy-text">Poor Man's Ribeye</p><span class="price-tag">$35.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s19')">
+    <div class="card-image"><img src="https://i.ibb.co/nsLjsfkk/image18.jpg" alt="image18"/></a></div>
+    <div class="card-content"><h3>Smoked Brisket</h3><p class="fancy-text">12 Hours Slow</p><span class="price-tag">$43.00</span></div>
+</div>
+<div class="steak-card" onclick="openModal('s20')">
+    <div class="card-image"><img src="https://i.ibb.co/v42K4sBw/image19.jpg" alt="image19"/></div>
+    <div class="card-content"><h3>Imperial Platter</h3><p class="fancy-text">Chef's Selection</p><span class="price-tag">$120.00</span></div>
+</div>
+
+
+
+    </main>
+
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modalBody">
+                </div>
+        </div>
+    </div>
+
+    <div id="bookingModalOverlay" class="modal-overlay" onclick="closeBookingModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeBookingModal()">&times;</span>
+            <h2 style="font-family: var(--font-serif); color: var(--accent);">Reserve Your Table</h2>
+            <form id="bookingForm" onsubmit="sendBookingEmail(event)">
+                <div class="form-group">
+                    <label for="name">Name:</label>
+                    <input type="text" id="name" name="user_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date:</label>
+                    <input type="date" id="date" name="booking_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="time">Time:</label>
+                    <input type="time" id="time" name="booking_time" required>
+                </div>
+                <div class="form-group">
+                    <label for="guests">Guests:</label>
+                    <input type="number" id="guests" name="num_guests" min="1" max="10" value="2" required>
+                </div>
+                <button type="submit" class="submit-booking-btn">Confirm Reservation</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <script>
+
+// 1. Initialize EmailJS
+(function() {
+    emailjs.init("hKd87BUGbq3JNB5w0"); 
+})();
+
+// 2. Menu Database
+const menuData = {
+    's1': { title: 'The Royal Ribeye', desc: 'Premium thick-cut ribeye grilled over oak.', price: '$48.00' },
+    's2': { title: 'Wagyu Special', desc: 'Authentic A5 Wagyu beef with marble grade 9.', price: '$85.00' },
+    's3': { title: 'Classic Sirloin', desc: 'Perfectly aged sirloin for 21 days.', price: '$42.00' },
+    's4': { title: 'T-Bone Master', desc: 'The best of both worlds: Fillet and Strip.', price: '$55.00' },
+    's5': { title: 'Filet Mignon', desc: 'Butter-tender premium center cut.', price: '$60.00' },
+    's6': { title: 'Tomahawk Gold', desc: 'Giant bone-in ribeye for steak enthusiasts.', price: '$95.00' },
+    's7': { title: 'Porterhouse', desc: 'The largest and finest steak cut available.', price: '$70.00' },
+    's8': { title: 'Flank Steak', desc: 'Lean and flavorful marinated styles.', price: '$38.00' },
+    's9': { title: 'New York Strip', desc: 'A bold, classic steakhouse favorite.', price: '$50.00' },
+    's10': { title: 'Flat Iron', desc: 'Surprisingly tender butcher special cut.', price: '$44.00' },
+    's11': { title: 'Hanger Steak', desc: 'Rich flavor, best served medium-rare.', price: '$46.00' },
+    's12': { title: 'Prime Rump', desc: 'Traditional British style hearty steak.', price: '$40.00' },
+    's13': { title: 'Skirt Steak', desc: 'Fast-seared for maximum outdoor flavor.', price: '$39.00' },
+    's14': { title: 'Denver Steak', desc: 'Intense marbling and deep savory flavor.', price: '$52.00' },
+    's15': { title: 'Bavette Steak', desc: 'Loose texture, perfect for our herb sauces.', price: '$47.00' },
+    's16': { title: 'Picanha Roast', desc: 'Iconic Brazilian fat-capped steak roast.', price: '$58.00' },
+    's17': { title: 'Tri-Tip Sirloin', desc: 'The pride of California style BBQ.', price: '$45.00' },
+    's18': { title: 'Chuck Eye', desc: 'Rich flavor, known as the poor man\'s ribeye.', price: '$35.00' },
+    's19': { title: 'Smoked Brisket', desc: 'Low and slow smoked for 12 hours.', price: '$43.00' },
+    's20': { title: 'Imperial Platter', desc: 'A grand feast of our top 3 premium cuts.', price: '$120.00' }
+};
+
+// --- General Modal Functions (For Food Details) ---
+function openModal(id) {
+    const item = menuData[id];
+    const modal = document.getElementById('modalOverlay');
+    const body = document.getElementById('modalBody');
+
+    if (item) {
+        body.innerHTML = `
+            <h2 style="color:var(--accent); font-family: 'Playfair Display', serif;">${item.title}</h2>
+            <p style="margin: 20px 0; line-height: 1.6;">${item.desc}</p>
+            <span style="font-size: 1.5rem; color: var(--accent); font-weight: bold;">${item.price}</span>
+            <div style="margin-top: 25px;">
+                <button onclick="closeModal()" style="background: var(--accent); color: #00211c; border: none; padding: 10px 25px; cursor: pointer; font-weight: bold; border-radius: 5px;">Close</button>
+            </div>
+        `;
+        modal.style.display = 'flex';
+    }
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+}
+
+// --- Booking Modal Functions (For Reservations) ---
+function openReservation() {
+    // دي الدالة اللي بيناديها الزرار في الـ HTML
+    document.getElementById('bookingModalOverlay').style.display = 'flex';
+}
+
+function closeBookingModal() {
+    document.getElementById('bookingModalOverlay').style.display = 'none';
+}
+
+// --- EmailJS Logic ---
+function sendBookingEmail(event) {
+    event.preventDefault();
+
+    const serviceID = 'service_nap5h2p';
+    const templateID = 'template_46z10c2';
+    const btn = event.target.querySelector('.submit-booking-btn');
+
+    btn.innerText = 'Checking...';
+    btn.disabled = true;
+
+    emailjs.sendForm(serviceID, templateID, '#bookingForm')
+        .then(() => {
+            alert('Thank you for your reservation! 🥩✨');
+            closeBookingModal();
+            document.getElementById('bookingForm').reset();
+        })
+        .catch((error) => {
+            console.error('FAILED...', error);
+            alert('The Error is: ' + error.text + ' (Status: ' + error.status + ')');
+        })
+        .finally(() => {
+            btn.innerText = 'Confirm Reservation';
+            btn.disabled = false;
+        });
+}
+
+
+    </script>
+
+  
+
+    <footer class="royal-footer">
+    <div class="footer-content">
+        <h2 class="logo">ROYAL STEAK</h2>
+        <p>THE ART OF PERFECT STEAK</p>
+        
+        <div class="social-links">
+            <a href="#" target="_blank" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" target="_blank" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" target="_blank" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" target="_blank" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+        </div>
+        
+        <div class="footer-info">
+            <p><i class="fas fa-map-marker-alt"></i>  Giza , Sheikh zayed</p>
+            <p><i class="fas fa-phone"></i> +201279994347</p>
+        </div>
+        
+        <div class="copyright">
+            &copy; 2026 Royal Steak. All Rights Reserved.
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
